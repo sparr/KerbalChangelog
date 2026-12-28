@@ -43,7 +43,16 @@ namespace KerbalChangelog
 			string _versionKSP = null;
 			vn.TryGetValue("versionKSP", ref _versionKSP);
 
-			version = new ChangelogVersion(_version, cfgDirName, _versionName, _versionDate, _versionKSP);
+			try
+			{
+				version = new ChangelogVersion(_version, cfgDirName, _versionName, _versionDate, _versionKSP);
+			}
+			catch (Exception)
+			{
+				// Treat it like a missing version so the other changelogs can still load
+				Debug.Log($"[KCL] Invalid version {_version} in directory {cfgDirName}");
+				version = new ChangelogVersion("null", cfgDirName);
+			}
 
 			// Loads change fields (needed for backwards compatibility
 			foreach (string change in vn.GetValues("change"))
